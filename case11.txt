@@ -1,0 +1,197 @@
+Case 11 · Polyglot — A Real-Time Voice Companion That Switches Languages
+With You
+Track: Agentic / Real-Time Voice AI
+Difficulty: Hard
+Time Box: 1 working day per case
+[Dataset Provided] datasets/case11_conversation_scripts.md — four sample multilingual conversation scripts
+(English / Hindi / Spanish) used by the panel during live evaluation. Each script contains one or more language
+switches mid-conversation.
+
+The Scenario
+A global support team handles voice calls from users speaking many languages. In real calls, users frequently
+switch language mid-conversation. Today's bots either lock to one language at the start of the call or take 4–5
+seconds to 'reset' on a switch. Your job is to build an open-source, real-time voice agent that detects a language
+switch within 1–2 utterances, responds in the user's new language, and keeps conversation context intact
+across the switch — with low enough latency that it feels human.
+
+Your Mission
+●
+●
+●
+●
+●
+●
+
+Build an end-to-end streaming voice agent: microphone in → speech-to-text → LLM → text-to-speech →
+speaker out.
+Detect the spoken language per utterance and route the LLM response to the matching TTS voice.
+Maintain conversation memory across language switches.
+Hit a latency target of under 1.2 seconds end-of-user-speech to start-of-agent-speech. Stretch: under 800
+ms.
+HARD CONSTRAINT: every model and library used must be open-source. No OpenAI, Anthropic, Google
+Cloud, Azure, or other managed inference APIs.
+Support at least 3 languages — English, Hindi, Spanish (or document your alternative).
+
+Inputs & Resources
+●
+●
+●
+●
+●
+●
+
+Suggested ASR: faster-whisper (CTranslate2) or whisper.cpp. Whisper provides language ID natively.
+Suggested VAD: Silero VAD.
+Suggested LLM: Llama 3.2 3B Instruct, Qwen 2.5 3B Instruct, or Mistral 7B (quantized) — via Ollama,
+llama.cpp, or vLLM.
+Suggested TTS: Piper, Coqui XTTS-v2, or MeloTTS.
+Optional language ID fallback: Lingua-py or fastText lid-176.
+Provided 'datasets/case11_conversation_scripts.md' contains the live test scripts.
+
+Required Deliverables
+●
+●
+●
+
+Working app — CLI with mic input acceptable; minimal web UI preferred.
+Architecture diagram of the streaming pipeline.
+Latency budget table: each stage's measured median latency in ms, summed to a total.
+
+●
+●
+●
+
+Walkthrough video (5–8 min) demonstrating Scenarios 1, 2, and 4 from the provided scripts, with a visible
+latency overlay.
+Repo with reproducible setup.
+Decisions log: model picks, rejections, swap strategy.
+
+Stretch Goals (Optional — Differentiators)
+●
+●
+●
+●
+
+Streaming TTS — start audio while LLM is still generating.
+Interruption handling (barge-in).
+Code-switching within a single utterance.
+Auto-degrade to a smaller model when latency budget is exceeded.
+
+What This Case Really Tests
+Strong on thinking and latency reasoning. Anyone can wire Whisper, an LLM, and Piper together. The
+differentiators: (1) the latency budget table — does the candidate know where every millisecond goes? — and
+(2) language-switch handling — does the agent stay coherent across a switch?
+
+Attached File · Conversation Scripts (Inline)
+Source file: datasets/case11_conversation_scripts.md
+Below is the full content of the conversation scripts the panel will use during your live evaluation. Read it
+carefully — Scenario 4 is a stress test.
+
+Sample Conversation Scripts — Polyglot Voice Companion
+
+Use these scripts to manually test your agent. Each scenario contains at least one
+language switch mid-conversation. Your agent must:
+1. Detect the language change within 1–2 utterances.
+2. Continue the conversation context (do NOT reset memory on switch).
+3. Respond in the language the user just spoke.
+
+Languages used in these samples: **English, Hindi, Spanish**. You may adapt the
+samples to any 3 languages your chosen models support.
+
+———
+
+Scenario 1 — Customer Support: Order Status
+
+**Turn 1 (English):** "Hi, I need to check the status of my order. The order ID is 4421."
+
+*(Agent acknowledges in English, asks for verification.)*
+
+**Turn 2 (English):** "Yes, the email on the account is rahul@example.com."
+
+*(Agent confirms order is out for delivery, in English.)*
+
+**Turn 3 (Hindi):** "Theek hai, lekin delivery kal tak ho jaayegi kya?"
+*(Translation: "OK, but will the delivery happen by tomorrow?")*
+
+*(Agent must now switch to Hindi, retain order context, answer the delivery question in Hindi.)*
+
+**Turn 4 (Hindi):** "Aur agar nahi hua toh refund mil sakta hai?"
+*(Translation: "And if not, can I get a refund?")*
+
+*(Agent continues in Hindi.)*
+
+**Turn 5 (English):** "Actually let's switch back — can you email me the tracking link?"
+
+*(Agent must switch back to English, retain context.)*
+
+———
+
+Scenario 2 — Travel Planning: Hotel Booking
+
+**Turn 1 (Spanish):** "Hola, quiero reservar un hotel en Bangalore para el próximo fin de semana."
+*(Translation: "Hello, I want to book a hotel in Bangalore for next weekend.")*
+
+*(Agent responds in Spanish.)*
+
+**Turn 2 (Spanish):** "Para dos personas, presupuesto de 5000 rupias por noche."
+
+*(Agent suggests options in Spanish.)*
+
+**Turn 3 (English):** "Sorry, my Spanish is rusty. Can we continue in English? Tell me again about the second
+option."
+
+*(Agent switches to English, recalls "second option" from prior context.)*
+
+**Turn 4 (English):** "Book it. Confirm the dates please."
+
+———
+
+Scenario 3 — Code-Switching Within an Utterance (Stretch)
+
+**Turn 1 (Mixed Hindi+English):** "Mujhe ek pizza order karna hai, but make it veg only please."
+
+*(Agent should handle mixed-language gracefully — either pick the dominant language
+or respond in mixed style. Document your choice.)*
+
+**Turn 2 (English):** "And add a coke too."
+
+———
+
+Scenario 4 — Rapid Switching (Stress Test)
+
+**Turn 1 (English):** "What's the weather in Mumbai today?"
+
+**Turn 2 (Hindi):** "Aur Delhi mein?"
+*(Translation: "And in Delhi?")*
+
+**Turn 3 (Spanish):** "¿Y en Chennai?"
+*(Translation: "And in Chennai?")*
+
+**Turn 4 (English):** "Compare all three for me."
+
+*(Agent must answer the comparison in English while having understood three different
+languages in the prior turns.)*
+
+———
+
+Evaluation Checklist for the Panel
+
+For each scenario, the evaluator should observe:
+
+●
+●
+●
+
+[ ] Did the agent detect the language switch correctly?
+[ ] Was the context (order ID, hotel preference, prior question) carried across the switch?
+[ ] What was the latency from end-of-user-speech to start-of-agent-speech? (Target: <1.2s, stretch: <800ms)
+
+●
+●
+●
+
+[ ] Did the TTS voice match the language naturally (e.g., Hindi voice for Hindi reply)?
+[ ] How did the agent handle the code-switching utterance?
+[ ] Did the agent ever "forget" prior context after a language switch?
+
+

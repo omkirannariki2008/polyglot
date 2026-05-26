@@ -1,0 +1,20 @@
+# Core Web and Concurrency Frameworks
+fastapi==0.115.0
+uvicorn==0.31.0
+pyngrok==7.2.0
+httpx==0.27.2
+
+# Audio I/O Processing and Streaming Decoders
+av==12.1.0
+soundfile==0.12.1
+numpy==1.26.4
+
+# High-Performance ML Inference Backends
+ctranslate2==4.5.0
+faster-whisper==1.0.3
+onnxruntime-gpu==1.20.0
+fasttext-numpy2-wheel==0.9.3
+
+# Platform Integration and Model SDKs
+huggingface-hub==0.26.2
+supertonic==3.0.0
